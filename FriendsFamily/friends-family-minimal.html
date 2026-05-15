@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friends & Family — Sephora Employee Referral (Minimal)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    background: #F6F6F8;
+    color: #000;
+    min-height: 100vh;
+  }
+  .app { max-width: 1280px; margin: 0 auto; min-height: 100vh; background: #fff; }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== TOP NAV (from flow) ===== */
+  .top-nav {
+    height: 56px; background: #000;
+    display: flex; align-items: center;
+    padding: 0 60px; gap: 32px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-nav .logo { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 3px; }
+  .top-nav .nav-title {
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    padding-left: 32px; border-left: 1px solid rgba(255,255,255,0.15);
+  }
+  .top-nav .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .top-nav .user-name { font-size: 12px; color: rgba(255,255,255,0.7); }
+  .top-nav .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: #CF112C;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .top-nav .logout-link { font-size: 11px; color: rgba(255,255,255,0.4); text-decoration: none; cursor: pointer; }
+  .top-nav .logout-link:hover { color: rgba(255,255,255,0.7); }
+  .top-nav .help-link {
+    font-size: 12px; color: rgba(255,255,255,0.6); text-decoration: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 4px 12px;
+    transition: all 150ms ease-out;
+  }
+  .top-nav .help-link:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
+  .top-nav .help-link svg { width: 14px; height: 14px; }
+
+  .content { padding: 40px 60px 80px; }
+
+  /* ===== HERO (from flow) ===== */
+  .active-hero {
+    background: #000; border-radius: 6px; overflow: hidden;
+    display: flex; min-height: 280px; margin-bottom: 40px;
+  }
+  .active-hero .hero-left {
+    flex: 0 0 400px;
+    background: linear-gradient(135deg, #1a0a1e 0%, #2d0f3d 40%, #000 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-left .hero-glow {
+    position: absolute; width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(207,17,44,0.15) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .hero-left .hero-lockup { position: relative; z-index: 2; text-align: center; padding: 40px; }
+  .hero-lockup .event-tag {
+    display: inline-block; background: #CF112C; color: #fff;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; padding: 4px 14px; border-radius: 999px; margin-bottom: 16px;
+  }
+  .hero-lockup .event-name { font-size: 40px; font-weight: 700; color: #fff; line-height: 1.05; letter-spacing: -1px; }
+  .hero-lockup .event-season { font-size: 14px; color: rgba(255,255,255,0.45); margin-top: 8px; }
+
+  .active-hero .hero-right {
+    flex: 1; padding: 40px 48px;
+    display: flex; flex-direction: column; justify-content: center; color: #fff;
+  }
+  .hero-right .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: #4CAF50;
+    margin-bottom: 16px; align-self: flex-start;
+  }
+  .status-pill .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #4CAF50;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  .hero-right h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin-bottom: 8px; }
+  .hero-right .hero-desc {
+    font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.65);
+    margin-bottom: 24px; max-width: 440px;
+  }
+  .hero-right .hero-metrics { display: flex; gap: 36px; margin-bottom: 28px; }
+  .metric .metric-val { font-size: 28px; font-weight: 700; color: #fff; }
+  .metric .metric-val small { font-size: 14px; opacity: 0.4; font-weight: 400; }
+  .metric .metric-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .hero-right .hero-cta {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #CF112C; color: #fff;
+    border: none; border-radius: 999px;
+    padding: 13px 32px; font-family: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background 150ms ease-out;
+  }
+  .hero-cta:hover { background: #E2030F; }
+  .hero-cta svg { width: 14px; height: 14px; }
+
+  /* ===== REGISTRATION FORM (in hero) ===== */
+  .reg-form { margin-top: 4px; max-width: 400px; }
+  .reg-field { margin-bottom: 12px; }
+  .reg-label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,0.6); margin-bottom: 4px;
+  }
+  .reg-input {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-family: inherit; font-size: 14px; color: #fff; outline: none;
+  }
+  .reg-input:focus { border-color: rgba(255,255,255,0.5); }
+  .reg-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  /* ===== PAST CAMPAIGNS ===== */
+  .past-section { margin-top: 0; }
+  .past-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: none; font-family: inherit;
+    font-size: 13px; font-weight: 700; color: #666; cursor: pointer; padding: 8px 0;
+  }
+  .past-toggle:hover { color: #000; }
+  .past-toggle svg { width: 14px; height: 14px; transition: transform 200ms ease-in-out; }
+  .past-toggle.open svg { transform: rotate(180deg); }
+  .past-toggle .past-count { font-weight: 400; color: #888; font-size: 12px; }
+  .past-table-wrap {
+    display: none; margin-top: 12px;
+    border: 1px solid #EEE; border-radius: 6px; overflow: hidden;
+  }
+  .past-table-wrap.open { display: block; }
+  .past-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .past-table th {
+    text-align: left; font-weight: 700; font-size: 11px; color: #888;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 16px; background: #F6F6F8; border-bottom: 1px solid #EEE;
+  }
+  .past-table td { padding: 12px 16px; border-bottom: 1px solid #F6F6F8; color: #666; }
+  .past-table tr:last-child td { border-bottom: none; }
+
+  /* ===== MODAL OVERLAY ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+
+  /* ===== MODAL SHARED ===== */
+  .conf-modal {
+    background: #fff; border-radius: 6px;
+    width: 520px; max-width: 92%;
+    animation: modalIn 300ms ease-out;
+    overflow: hidden;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .conf-header {
+    display: flex; align-items: center; padding: 16px 20px;
+    border-bottom: 1px solid #EEE; position: relative;
+  }
+  .conf-header h2 { flex: 1; font-size: 16px; font-weight: 700; text-align: center; }
+  .conf-close {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .conf-close svg { width: 14px; height: 14px; }
+  .conf-body { padding: 24px; }
+
+  /* Success banner */
+  .conf-success {
+    background: #E8F5E9; border-radius: 6px;
+    padding: 14px 16px; margin-bottom: 20px;
+    text-align: center;
+  }
+  .conf-success p { font-size: 13px; color: #1B5E20; line-height: 18px; }
+
+  /* QR + link section */
+  .conf-share-block {
+    display: flex; gap: 24px; align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .conf-qr { flex: 0 0 auto; text-align: center; }
+  .conf-qr canvas {
+    width: 140px; height: 140px;
+    border: 1px solid #EEE; border-radius: 4px;
+  }
+  .conf-link-side { flex: 1; }
+  .conf-link-url {
+    font-size: 12px; font-family: monospace; color: #136BEA;
+    word-break: break-all; line-height: 16px;
+    background: #F6F6F8; padding: 10px 12px; border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .conf-copy-btn {
+    padding: 8px 20px; background: #000; color: #fff;
+    border: none; border-radius: 4px;
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; margin-bottom: 16px;
+  }
+  .conf-copy-btn:hover { background: #333; }
+  .conf-copy-btn.copied { background: #008048; }
+
+  .conf-how { font-size: 13px; color: #333; line-height: 20px; }
+  .conf-how strong { font-weight: 700; }
+  .conf-how ol { padding-left: 20px; margin-top: 6px; }
+  .conf-how li { margin-bottom: 4px; color: #555; }
+
+  /* Help modal */
+  .help-modal { width: 580px; }
+  .help-modal .conf-body { padding: 28px 28px 20px; max-height: 70vh; overflow-y: auto; }
+  .help-section { margin-bottom: 24px; }
+  .help-section:last-child { margin-bottom: 0; }
+  .help-section h3 {
+    font-size: 14px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .help-section h3 .help-icon {
+    width: 24px; height: 24px; border-radius: 50%; background: #F6F6F8;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .help-section h3 .help-icon svg { width: 14px; height: 14px; }
+  .help-section p, .help-section li { font-size: 13px; color: #555; line-height: 20px; }
+  .help-section ol { padding-left: 20px; margin-top: 6px; }
+  .help-section li { margin-bottom: 6px; }
+  .help-divider { height: 1px; background: #EEE; margin: 20px 0; }
+  .faq-item { margin-bottom: 16px; }
+  .faq-item:last-child { margin-bottom: 0; }
+  .faq-q { font-size: 13px; font-weight: 700; color: #000; margin-bottom: 4px; }
+  .faq-a { font-size: 13px; color: #555; line-height: 20px; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 60px; left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: #000; color: #fff;
+    padding: 10px 20px; border-radius: 6px;
+    font-size: 13px; font-weight: 700;
+    z-index: 1100; opacity: 0;
+    transition: all 300ms ease-in-out;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ===== PROTOTYPE NAV ===== */
+  .proto-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.92); z-index: 200;
+    display: flex; align-items: center;
+    padding: 10px 24px; gap: 8px;
+  }
+  .proto-bar .pl { font-size: 11px; color: rgba(255,255,255,0.4); margin-right: auto; }
+  .pb {
+    padding: 6px 14px; background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.75);
+    border: none; border-radius: 4px;
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .pb:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .pb.cur { background: #CF112C; color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================== -->
+<!-- SCREEN 1: LANDING — Register for Campaign                    -->
+<!-- =========================================================== -->
+<div class="screen active" id="s1">
+<div class="app">
+  <nav class="top-nav">
+    <span class="logo">SEPHORA</span>
+    <span class="nav-title">Employee Referral Service</span>
+    <div class="nav-right">
+      <a class="help-link" onclick="openHelp()">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6.5a2 2 0 1 1 2.5 1.94V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.25" cy="11.5" r="0.75" fill="currentColor"/></svg>
+        How It Works
+      </a>
+      <span class="user-name">zindy.amalia@sephora.com</span>
+      <div class="avatar">ZA</div>
+      <a class="logout-link">Logout</a>
+    </div>
+  </nav>
+  <div class="content">
+
+    <!-- ACTIVE CAMPAIGN HERO — unregistered state -->
+    <div class="active-hero">
+      <div class="hero-left">
+        <div class="hero-glow"></div>
+        <div class="hero-lockup">
+          <div class="event-name">Friends<br>& Family 2026</div>
+          <div class="event-season">Spring 2026</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="status-pill"><span class="pulse-dot"></span> Active &mdash; 6 days remaining</div>
+        <div style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:16px;">April 1 – April 30, 2026</div>
+        <p class="hero-desc">Register with your employee email to get your unique referral link. Share 20% off with your friends and family.</p>
+
+        <!-- Registration form inline in hero -->
+        <div class="reg-form">
+          <div class="reg-field">
+            <label class="reg-label">Register as</label>
+            <input class="reg-input" type="email" id="regEmail" value="zindy.amalia@sephora.com" readonly style="opacity:0.7; cursor:default;">
+          </div>
+          <button class="hero-cta" onclick="doRegister()" style="margin-top:4px;">
+            Register & Get Your Link
+            <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAST CAMPAIGNS (collapsed) -->
+    <div class="past-section">
+      <button class="past-toggle" id="pastToggle1" onclick="togglePastEl('pastToggle1','pastTable1')">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Past Campaigns <span class="past-count">(4)</span>
+      </button>
+      <div class="past-table-wrap" id="pastTable1">
+        <table class="past-table">
+          <thead>
+            <tr><th>Campaign</th><th>Start Date</th><th>End Date</th><th># Sign Ups</th><th>Referral Limit</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#000;font-weight:700;">Friends & Family 2025</td>
+              <td>08/20/2025</td><td>09/15/2025</td><td>7</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Friends & Family 2023</td>
+              <td>06/24/2024</td><td>06/24/2024</td><td>16</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Oct 2020 Friends & Family</td>
+              <td>09/23/2020</td><td>10/18/2020</td><td>258</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Sept 2020 New Client</td>
+              <td>09/09/2020</td><td>09/29/2020</td><td>0</td><td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- =========================================================== -->
+<!-- SCREEN 2: DASHBOARD — Registered state                       -->
+<!-- =========================================================== -->
+<div class="screen" id="s2">
+<div class="app">
+  <nav class="top-nav">
+    <span class="logo">SEPHORA</span>
+    <span class="nav-title">Employee Referral Service</span>
+    <div class="nav-right">
+      <a class="help-link" onclick="openHelp()">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6.5a2 2 0 1 1 2.5 1.94V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.25" cy="11.5" r="0.75" fill="currentColor"/></svg>
+        How It Works
+      </a>
+      <span class="user-name">zindy.amalia@sephora.com</span>
+      <div class="avatar">ZA</div>
+      <a class="logout-link">Logout</a>
+    </div>
+  </nav>
+  <div class="content">
+
+    <!-- ACTIVE CAMPAIGN HERO — registered -->
+    <div class="active-hero">
+      <div class="hero-left">
+        <div class="hero-glow"></div>
+        <div class="hero-lockup">
+          <div class="event-name">Friends<br>& Family 2026</div>
+          <div class="event-season">Spring 2026</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="status-pill"><span class="pulse-dot"></span> Active &mdash; 6 days remaining</div>
+        <div style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:16px;">April 1 – April 30, 2026</div>
+        <p class="hero-desc">Share your exclusive employee discount with friends and family. Each person gets a unique referral link for 20% off their next Sephora purchase.</p>
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-val">7</div>
+            <div class="metric-label">Sign Ups</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">250</div>
+            <div class="metric-label">Referral Limit</div>
+          </div>
+        </div>
+        <button class="hero-cta" onclick="openShareModal()">
+          Share Your Referrals
+          <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAST CAMPAIGNS (collapsed) -->
+    <div class="past-section">
+      <button class="past-toggle" id="pastToggle2" onclick="togglePastEl('pastToggle2','pastTable2')">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Past Campaigns <span class="past-count">(4)</span>
+      </button>
+      <div class="past-table-wrap" id="pastTable2">
+        <table class="past-table">
+          <thead>
+            <tr><th>Campaign</th><th>Start Date</th><th>End Date</th><th># Sign Ups</th><th>Referral Limit</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#000;font-weight:700;">Friends & Family 2025</td>
+              <td>08/20/2025</td><td>09/15/2025</td><td>7</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Friends & Family 2023</td>
+              <td>06/24/2024</td><td>06/24/2024</td><td>16</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Oct 2020 Friends & Family</td>
+              <td>09/23/2020</td><td>10/18/2020</td><td>258</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Sept 2020 New Client</td>
+              <td>09/09/2020</td><td>09/29/2020</td><td>0</td><td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===== REGISTRATION CONFIRMATION MODAL ===== -->
+<div class="modal-overlay" id="confModal">
+  <div class="conf-modal">
+    <div class="conf-header">
+      <h2>Registration Confirmation</h2>
+      <button class="conf-close" onclick="closeModal('confModal')">
+        <svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="conf-body">
+      <div class="conf-success">
+        <p>Congratulations! You've successfully registered for this campaign. Here is your unique referral link & barcode to share with people that may be interested.</p>
+      </div>
+      <div class="conf-share-block">
+        <div class="conf-qr">
+          <canvas id="confQr" width="140" height="140"></canvas>
+        </div>
+        <div class="conf-link-side">
+          <div class="conf-link-url">https://www.sephora.com/share/jkfba8m1b9152nV20253fMD<br>b4eK539718/56366/f8a3rafd70</div>
+          <button class="conf-copy-btn" id="confCopy" onclick="copyBtn('confCopy')">Copy to Share</button>
+          <div class="conf-how">
+            <strong>How to share:</strong>
+            <ol>
+              <li>Copy & paste into your Social Media feed</li>
+              <li>Copy & paste into an email</li>
+              <li>Forward confirmation email</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIEW DETAILS / SHARE MODAL ===== -->
+<div class="modal-overlay" id="detailsModal">
+  <div class="conf-modal">
+    <div class="conf-header">
+      <h2>Share Your Referrals</h2>
+      <button class="conf-close" onclick="closeModal('detailsModal')">
+        <svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="conf-body">
+      <div class="conf-share-block">
+        <div class="conf-qr">
+          <canvas id="detQr" width="140" height="140"></canvas>
+        </div>
+        <div class="conf-link-side">
+          <div class="conf-link-url">https://www.sephora.com/share/jkfba8m1b9152nV20253fMD<br>b4eK539718/56366/f8a3rafd70</div>
+          <button class="conf-copy-btn" id="detCopy" onclick="copyBtn('detCopy')">Copy to Share</button>
+          <div class="conf-how">
+            <strong>How to share:</strong>
+            <ol>
+              <li>Copy & paste into your Social Media feed</li>
+              <li>Copy & paste into an email</li>
+              <li>Forward confirmation email</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign stats -->
+      <div style="border-top:1px solid #EEE; margin-top:16px; padding-top:16px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span style="color:#555;">Campaign</span><span style="font-weight:700;">Friends & Family 2026</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span style="color:#555;">Start Date</span><span style="font-weight:700;">04/01/2026</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span style="color:#555;">End Date</span><span style="font-weight:700;">04/30/2026</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span style="color:#555;"># of Sign Ups</span><span style="font-weight:700;">7</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span style="color:#555;">Referral Limit</span><span style="font-weight:700;">250</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOW IT WORKS MODAL ===== -->
+<div class="modal-overlay" id="helpModal">
+  <div class="conf-modal help-modal">
+    <div class="conf-header">
+      <h2>How It Works</h2>
+      <button class="conf-close" onclick="closeModal('helpModal')">
+        <svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="conf-body">
+
+      <div class="help-section">
+        <h3>
+          <span class="help-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13h10" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          How to Register
+        </h3>
+        <ol>
+          <li>Find the active campaign on your dashboard — it will show a green <strong>Active</strong> status.</li>
+          <li>Click <strong>"Register & Get Your Link"</strong> to enroll in the campaign.</li>
+          <li>Once registered, you'll receive a unique referral link and QR code to share.</li>
+        </ol>
+      </div>
+
+      <div class="help-divider"></div>
+
+      <div class="help-section">
+        <h3>
+          <span class="help-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M4 12V9m4 3V7m4 5V5" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          How to Share
+        </h3>
+        <ol>
+          <li>After registering, click <strong>"Share Your Referrals"</strong> to open your sharing details.</li>
+          <li>Copy your unique referral link and paste it into emails, texts, or social media.</li>
+          <li>You can also let friends scan the QR code directly from your screen.</li>
+          <li>Each person who uses your link gets <strong>20% off</strong> their next Sephora purchase.</li>
+        </ol>
+      </div>
+
+      <div class="help-divider"></div>
+
+      <div class="help-section">
+        <h3>
+          <span class="help-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#000" stroke-width="1.5"/><path d="M6 6.5a2 2 0 1 1 2.5 1.94V9.5" stroke="#000" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.25" cy="11.5" r="0.75" fill="#000"/></svg></span>
+          FAQs
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-q">What does "Sign Ups" mean?</div>
+          <div class="faq-a">Sign Ups is the number of people who have used your unique referral link to create a Sephora account or make a purchase. Each person who clicks your link and completes an action counts as one sign up.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">What does "Referral Limit" mean?</div>
+          <div class="faq-a">Referral Limit is the maximum number of people you can refer during a campaign. Once you reach this limit, your referral link will no longer be active for that campaign. This ensures fair distribution across all employees.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">Can I participate in multiple campaigns at the same time?</div>
+          <div class="faq-a">Yes! If there are multiple active campaigns, you can register for each one separately. Each campaign will have its own referral link, sign up count, and referral limit.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">What happens when a campaign ends?</div>
+          <div class="faq-a">When a campaign ends, your referral link will no longer be active. You can still view your past campaign stats under "Past Campaigns" on your dashboard.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================== -->
+<!-- SCREEN 5: MULTIPLE ACTIVE CAMPAIGNS                          -->
+<!-- =========================================================== -->
+<div class="screen" id="s5">
+<div class="app">
+  <nav class="top-nav">
+    <span class="logo">SEPHORA</span>
+    <span class="nav-title">Employee Referral Service</span>
+    <div class="nav-right">
+      <a class="help-link" onclick="openHelp()">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 6.5a2 2 0 1 1 2.5 1.94V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.25" cy="11.5" r="0.75" fill="currentColor"/></svg>
+        How It Works
+      </a>
+      <span class="user-name">zindy.amalia@sephora.com</span>
+      <div class="avatar">ZA</div>
+      <a class="logout-link">Logout</a>
+    </div>
+  </nav>
+  <div class="content">
+
+    <!-- ACTIVE CAMPAIGN 1 — Friends & Family 2026 (registered) -->
+    <div class="active-hero">
+      <div class="hero-left">
+        <div class="hero-glow"></div>
+        <div class="hero-lockup">
+          <div class="event-name">Friends<br>& Family 2026</div>
+          <div class="event-season">Spring 2026</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="status-pill"><span class="pulse-dot"></span> Active &mdash; 6 days remaining</div>
+        <div style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:16px;">April 1 – April 30, 2026</div>
+        <p class="hero-desc">Share your exclusive employee discount with friends and family. Each person gets a unique referral link for 20% off their next Sephora purchase.</p>
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-val">7</div>
+            <div class="metric-label">Sign Ups</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">250</div>
+            <div class="metric-label">Referral Limit</div>
+          </div>
+        </div>
+        <button class="hero-cta" onclick="openShareModal()">
+          Share Your Referrals
+          <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ACTIVE CAMPAIGN 2 — New Client Spring 2026 (unregistered) -->
+    <div class="active-hero" style="background: #1a1a2e;">
+      <div class="hero-left" style="background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 40%, #1a1a2e 100%);">
+        <div class="hero-glow" style="background: radial-gradient(circle, rgba(19,107,234,0.15) 0%, transparent 70%);"></div>
+        <div class="hero-lockup">
+          <div class="event-name">New Client<br>Spring 2026</div>
+          <div class="event-season">Spring 2026</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="status-pill"><span class="pulse-dot"></span> Active &mdash; 21 days remaining</div>
+        <div style="font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:16px;">March 15 – April 28, 2026</div>
+        <p class="hero-desc">Help new clients discover Sephora. Refer someone who has never shopped with us — they'll get 15% off their first order.</p>
+
+        <!-- Registration form for campaign 2 -->
+        <div class="reg-form">
+          <div class="reg-field">
+            <label class="reg-label">Register as</label>
+            <input class="reg-input" type="email" value="zindy.amalia@sephora.com" readonly style="opacity:0.7; cursor:default;">
+          </div>
+          <button class="hero-cta" style="margin-top:4px; background:#136BEA;" onmouseover="this.style.background='#2979FF'" onmouseout="this.style.background='#136BEA'">
+            Register & Get Your Link
+            <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAST CAMPAIGNS (collapsed) -->
+    <div class="past-section">
+      <button class="past-toggle" id="pastToggle5" onclick="togglePastEl('pastToggle5','pastTable5')">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Past Campaigns <span class="past-count">(4)</span>
+      </button>
+      <div class="past-table-wrap" id="pastTable5">
+        <table class="past-table">
+          <thead>
+            <tr><th>Campaign</th><th>Start Date</th><th>End Date</th><th># Sign Ups</th><th>Referral Limit</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#000;font-weight:700;">Friends & Family 2025</td>
+              <td>08/20/2025</td><td>09/15/2025</td><td>7</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Friends & Family 2023</td>
+              <td>06/24/2024</td><td>06/24/2024</td><td>16</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Oct 2020 Friends & Family</td>
+              <td>09/23/2020</td><td>10/18/2020</td><td>258</td><td>250</td>
+            </tr>
+            <tr>
+              <td style="color:#000;font-weight:700;">Sept 2020 New Client</td>
+              <td>09/09/2020</td><td>09/29/2020</td><td>0</td><td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Proto nav -->
+<div class="proto-bar">
+  <span class="pl" id="pl">1/4 — Register</span>
+  <button class="pb cur" id="p1" onclick="goTo(1)">1. Register</button>
+  <button class="pb" id="p2" onclick="goTo(2)">2. Dashboard</button>
+  <button class="pb" id="p3" onclick="showConfirmation()">3. Confirmation</button>
+  <button class="pb" id="p4" onclick="showDetailsFromNav()">4. Share Details</button>
+  <button class="pb" id="p5" onclick="goTo(5)">5. Multi-Campaign</button>
+</div>
+
+<script>
+const names = ['Register', 'Dashboard', 'Confirmation', 'Share Details', 'Multi-Campaign'];
+let cur = 1;
+
+function goTo(n) {
+  // Close any open modals
+  closeModal('confModal');
+  closeModal('detailsModal');
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  cur = n;
+  updateProtoLabel(n);
+  window.scrollTo(0, 0);
+}
+
+function updateProtoLabel(n) {
+  document.getElementById('pl').textContent = `${n}/5 — ${names[n-1]}`;
+  for (let i = 1; i <= 5; i++) document.getElementById('p' + i).classList.toggle('cur', i === n);
+}
+
+// Register — show confirmation modal on top of screen 2
+function doRegister() {
+  const email = document.getElementById('regEmail').value;
+  if (!email) { document.getElementById('regEmail').focus(); return; }
+  // Go to screen 2 (dashboard), then show confirmation modal
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s2').classList.add('active');
+  cur = 3;
+  updateProtoLabel(3);
+  window.scrollTo(0, 0);
+  document.getElementById('confModal').classList.add('show');
+  drawQR('confQr', 140);
+  showToast('Registered! Your referral link is ready.');
+}
+
+// Show confirmation modal (from proto nav)
+function showConfirmation() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s2').classList.add('active');
+  closeModal('detailsModal');
+  cur = 3;
+  updateProtoLabel(3);
+  document.getElementById('confModal').classList.add('show');
+  drawQR('confQr', 140);
+}
+
+// Share Your Referrals CTA — opens the details/share modal
+function openShareModal() {
+  document.getElementById('detailsModal').classList.add('show');
+  drawQR('detQr', 140);
+  cur = 4;
+  updateProtoLabel(4);
+}
+
+// Share Details from proto nav
+function showDetailsFromNav() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s2').classList.add('active');
+  closeModal('confModal');
+  cur = 4;
+  updateProtoLabel(4);
+  document.getElementById('detailsModal').classList.add('show');
+  drawQR('detQr', 140);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  // If closing, go back to screen 2 state
+  if (cur === 3 || cur === 4) {
+    cur = 2;
+    updateProtoLabel(2);
+  }
+}
+
+// Help modal
+function openHelp() {
+  document.getElementById('helpModal').classList.add('show');
+}
+
+// Past campaigns toggle
+function togglePastEl(toggleId, tableId) {
+  document.getElementById(toggleId).classList.toggle('open');
+  document.getElementById(tableId).classList.toggle('open');
+}
+
+// Copy button
+function copyBtn(btnId) {
+  const btn = document.getElementById(btnId);
+  btn.textContent = 'Copied!'; btn.classList.add('copied');
+  showToast('Link copied to clipboard');
+  setTimeout(() => { btn.textContent = 'Copy to Share'; btn.classList.remove('copied'); }, 2000);
+}
+
+// Toast
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// QR code
+function drawQR(id, size) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const cell = Math.floor(size / 30);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#000';
+  for (let y = 0; y < 30; y++) {
+    for (let x = 0; x < 30; x++) {
+      const inC = (x<7&&y<7)||(x>=23&&y<7)||(x<7&&y>=23);
+      if (inC) {
+        const cx=x<7?0:(x>=23?23:0), cy=y<7?0:(y>=23?23:0);
+        const rx=x-cx, ry=y-cy;
+        if (rx===0||rx===6||ry===0||ry===6||(rx>=2&&rx<=4&&ry>=2&&ry<=4))
+          ctx.fillRect(x*cell, y*cell, cell, cell);
+      } else {
+        if ((((x*7+y*13+42)*2654435761)>>>0)%3===0)
+          ctx.fillRect(x*cell, y*cell, cell, cell);
+      }
+    }
+  }
+}
+
+// Auto-navigate based on URL param for Figma capture
+const params = new URLSearchParams(window.location.search);
+const screen = parseInt(params.get('screen') || '1');
+if (screen === 3) showConfirmation();
+else if (screen === 4) showDetailsFromNav();
+else if (screen === 6) {
+  goTo(2);
+  document.getElementById('pastToggle2').classList.add('open');
+  document.getElementById('pastTable2').classList.add('open');
+} else goTo(screen);
+</script>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</body>
+</html>
